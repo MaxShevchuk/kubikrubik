@@ -237,6 +237,8 @@ body {
 
   .setupTop { min-width: 0; }
   .formulas { display: grid; gap: 7px; align-content: start; min-width: 0; }
+  .app.hide-formulas:not(.editing) .formulas,
+  .app.hide-formulas:not(.editing) .setupTop { display: none !important; }
   .alg { position: relative; display: flex; flex-wrap: wrap; gap: 3px 2px; align-items: baseline; padding: 8px 34px 8px 9px; border: 1px solid transparent; border-radius: 9px; background: var(--panel-2); cursor: copy; font: 500 15.5px/1.55 var(--font-mono); text-align: left; width: 100%; }
   .alg:hover { border-color: var(--line-strong); }
   .alg .cp { position: absolute; right: 8px; top: 9px; width: 16px; height: 16px; color: var(--faint); opacity: 0; transition: opacity .15s; }
@@ -548,6 +550,7 @@ body {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input class="search" id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search case or formula">
         <kbd aria-hidden="true">/</kbd></label>
+      <button class="btn sm keep" id="formulaToggleBtn" type="button" aria-pressed="false" title="Hide formula text and keep cube diagrams visible"><span class="t">Hide formulas</span></button>
       <button class="btn sm accent" id="addBtn" type="button" aria-label="Add case"><span aria-hidden="true">+</span><span class="t">Add case</span></button>
     </div>
   </div>
@@ -1895,6 +1898,12 @@ function render() {
   document.title = 'Rubik Algorithms';
   renderTabs();
   els.tools.hidden = plain; $('#filterRow').hidden = plain;
+  const hideFormulas = !!db.settings.hideFormulas && !ui.edit;
+  els.app.classList.toggle('hide-formulas', hideFormulas);
+  const formulaToggle = $('#formulaToggleBtn');
+  formulaToggle.hidden = ui.edit;
+  formulaToggle.setAttribute('aria-pressed', String(!!db.settings.hideFormulas));
+  formulaToggle.querySelector('.t').textContent = db.settings.hideFormulas ? 'Show formulas' : 'Hide formulas';
   $('#drillBtn').hidden = plain; $('#editBtn').hidden = plain;
   $('#editBtn').setAttribute('aria-pressed', String(ui.edit)); $('#editLbl').textContent = ui.edit ? 'Done' : 'Edit';
   $('#editBtn').classList.toggle('on', ui.edit);
@@ -2110,6 +2119,7 @@ $('#themeBtn').addEventListener('click', toggleTheme);
 function effectiveTheme() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 function toggleTheme() { const next = effectiveTheme() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; store.set(THEME_KEY, next); }
 { const t = store.get(THEME_KEY); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; }
+$('#formulaToggleBtn').addEventListener('click', () => { db.settings.hideFormulas = !db.settings.hideFormulas; save(); render(); });
 $('#addBtn').addEventListener('click', openAdd);
 $('#drillBtn').addEventListener('click', () => openDrill());
 $('#settingsBtn').addEventListener('click', () => { $('#settings').showModal(); syncSettings(); });
